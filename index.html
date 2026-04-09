@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>NEXT_LEVEL_MEDIA | YouTube Video Downloader (Mock API)</title>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f0f0f;
+      color: #f1f1f1;
+      line-height: 1.5;
+    }
+
+    /* YouTube-style scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #212121;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #555;
+      border-radius: 10px;
+    }
+
+    /* Main container */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+    }
+
+    /* Header with YouTube vibe */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #2c2c2c;
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-icon {
+      background: #ff0000;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+    }
+    .logo-text {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 30%, #ff4d4d 80%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .badge-mock {
+      background: #2c2c2c;
+      padding: 0.3rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #aaa;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* API Key Section */
+    .api-key-panel {
+      background: #1a1a1a;
+      border-radius: 24px;
+      padding: 0.8rem 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      border: 1px solid #2c2c2c;
+    }
+    .api-label {
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #ccc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .api-key-input {
+      background: #0f0f0f;
+      border: 1px solid #3e3e3e;
+      border-radius: 40px;
+      padding: 0.6rem 1.2rem;
+      color: #fff;
+      font-family: monospace;
+      width: 280px;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .api-key-input:focus {
+      outline: none;
+      border-color: #ff0000;
+      box-shadow: 0 0 0 2px rgba(255,0,0,0.2);
+    }
+    .note-key {
+      font-size: 0.7rem;
+      color: #888;
+    }
+
+    /* Mode selector & input area */
+    .input-section {
+      background: #1a1a1a;
+      border-radius: 28px;
+      padding: 1.6rem;
+      margin-bottom: 2rem;
+      border: 1px solid #2c2c2c;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.6rem;
+      background: #0f0f0f;
+      border-radius: 60px;
+      padding: 0.25rem;
+      width: fit-content;
+    }
+    .mode-btn {
+      background: transparent;
+      border: none;
+      padding: 0.6rem 1.8rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+      color: #ccc;
+      font-size: 0.9rem;
+    }
+    .mode-btn.active {
+      background: #ff0000;
+      color: white;
+      box-shadow: 0 2px 8px rgba(255,0,0,0.4);
+    }
+    .input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .main-input {
+      flex: 1;
+      background: #0f0f0f;
+      border: 1px solid #3e3e3e;
+      border-radius: 48px;
+      padding: 1rem 1.6rem;
+      font-size: 1rem;
+      color: white;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+    .main-input:focus {
+      outline: none;
+      border-color: #ff0000;
+    }
+    .submit-btn {
+      background: #ff0000;
+      border: none;
+      padding: 0 2rem;
+      height: 52px;
+      border-radius: 48px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .submit-btn:hover {
+      background: #cc0000;
+      transform: scale(0.97);
+    }
+    .loader {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Results section */
+    .results-area {
+      margin-top: 2rem;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid #ff0000;
+      padding-left: 16px;
+    }
+    .video-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .video-card {
+      background: #181818;
+      border-radius: 20px;
+      overflow: hidden;
+      transition: 0.2s;
+      border: 1px solid #2c2c2c;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 640px) {
+      .video-card {
+        flex-direction: row;
+      }
+    }
+    .thumbnail-mock {
+      background: #0f0f0f;
+      width: 100%;
+      min-width: 200px;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #1e1e1e, #111);
+      border-right: 1px solid #2c2c2c;
+    }
+    @media (min-width: 640px) {
+      .thumbnail-mock {
+        width: 220px;
+        height: 130px;
+      }
+    }
+    .thumb-icon {
+      font-size: 3rem;
+      color: #ff0000;
+      opacity: 0.7;
+    }
+    .video-info {
+      flex: 1;
+      padding: 1rem 1.5rem;
+    }
+    .video-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .video-id-badge {
+      font-size: 0.7rem;
+      background: #2c2c2c;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-family: monospace;
+      color: #bbb;
+    }
+    .download-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .download-btn {
+      background: #2c2c2c;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .download-btn:hover {
+      background: #ff0000;
+      transform: translateY(-2px);
+    }
+    .error-msg {
+      background: rgba(255, 0, 0, 0.15);
+      border-left: 4px solid #ff0000;
+      padding: 1rem;
+      border-radius: 16px;
+      color: #ff8888;
+    }
+    .info-mock {
+      background: #1a1a1a;
+      border-radius: 20px;
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-top: 2rem;
+    }
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #5a5a5a;
+      border-top: 1px solid #222;
+      padding-top: 1.5rem;
+    }
+    i {
+      margin-right: 4px;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="brand-header">
+    <div class="logo-area">
+      <div class="logo-icon"><i class="fab fa-youtube"></i></div>
+      <div class="logo-text">NEXT_LEVEL_MEDIA</div>
+      <div class="badge-mock"><i class="fas fa-code-branch"></i> MOCK API DEMO</div>
+    </div>
+    <div class="badge-mock"><i class="fas fa-download"></i> Simulated YouTube Downloader</div>
+  </div>
+
+  <!-- API Key mock section -->
+  <div class="api-key-panel">
+    <div class="api-label"><i class="fas fa-key"></i> Mock API Key (required)</div>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <input type="text" id="apiKeyInput" class="api-key-input" value="NEXTLEVEL_MOCK_YT2025" placeholder="Enter mock API key">
+      <span class="note-key"><i class="fas fa-info-circle"></i> Must match: "NEXTLEVEL_MOCK_YT2025"</span>
+    </div>
+  </div>
+
+  <!-- Input section: URL or Search -->
+  <div class="input-section">
+    <div class="mode-switch" id="modeSwitch">
+      <button data-mode="url" class="mode-btn active"><i class="fab fa-youtube"></i> YouTube URL</button>
+      <button data-mode="search" class="mode-btn"><i class="fas fa-search"></i> Search Query</button>
+    </div>
+    <div class="input-wrapper">
+      <div class="input-row">
+        <input type="text" id="mainInput" class="main-input" placeholder="https://youtu.be/dQw4w9WgXcQ or search for music video...">
+        <button id="submitBtn" class="submit-btn"><i class="fas fa-download"></i> Get Videos</button>
+      </div>
+      <div id="loadingIndicator" style="display: none; margin-top: 8px; padding-left: 1rem;">
+        <span class="loader"></span> <span style="margin-left: 10px;">Calling NEXT_LEVEL_MEDIA mock API ...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results container -->
+  <div class="results-area" id="resultsContainer">
+    <div class="section-title"><i class="fab fa-youtube"></i> Ready to download</div>
+    <div id="dynamicResults" style="min-height: 200px;">
+      <div class="info-mock"><i class="fas fa-music"></i> Paste a YouTube URL or enter a search term. All downloads are simulated for demo purposes (mock API + API key).</div>
+    </div>
+  </div>
+  <footer>
+    ⚡ NEXT_LEVEL_MEDIA • Mock API demonstration • No actual YouTube content is downloaded • API Key validation active
+  </footer>
+</div>
+
+<script>
+  // ---------- DOM elements ----------
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  const mainInput = document.getElementById('mainInput');
+  const submitBtn = document.getElementById('submitBtn');
+  const loadingIndicator = document.getElementById('loadingIndicator');
+  const dynamicResults = document.getElementById('dynamicResults');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+
+  let currentMode = 'url';   // 'url' or 'search'
+
+  // ---------- Helper: update placeholder based on mode ----------
+  function updatePlaceholder() {
+    if (currentMode === 'url') {
+      mainInput.placeholder = 'https://youtube.com/watch?v=... or youtu.be/...';
+    } else {
+      mainInput.placeholder = 'Search for videos (e.g. "lofi hip hop", "tech review")';
+    }
+  }
+
+  // Mode switching UI
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.getAttribute('data-mode');
+      updatePlaceholder();
+      // clear previous results on mode switch? optional but user friendly
+      dynamicResults.innerHTML = `<div class="info-mock"><i class="fas fa-arrow-up"></i> Switch mode: ${currentMode === 'url' ? 'paste a YouTube link' : 'enter a search query'} to start</div>`;
+    });
+  });
+
+  // ---------- Mock API Core ----------
+  // Mock video generator - creates fake video objects with download stubs
+  // Accepts: type 'single' (for URL) or array for search
+  // For search: keyword, index
+  function generateMockVideoItem(videoId, title, customThumb = null) {
+    const thumbnailIcon = '<i class="fab fa-youtube fa-3x" style="color:#ff0000;"></i>';
+    return {
+      id: videoId,
+      title: title,
+      thumbnail: thumbnailIcon,
+      formats: [
+        { label: "MP4 HD (1080p mock)", quality: "1080p", type: "video/mp4" },
+        { label: "MP4 (720p mock)", quality: "720p", type: "video/mp4" },
+        { label: "MP3 Audio (320kbps mock)", quality: "audio", type: "audio/mpeg" }
+      ]
+    };
+  }
+
+  // Extract video ID from youtube URL (mock pattern)
+  function extractYoutubeId(url) {
+    if (!url) return null;
+    const patterns = [
+      /(?:youtube\.com\/watch\?v=)([\w-]{11})/,
+      /(?:youtu\.be\/)([\w-]{11})/,
+      /(?:youtube\.com\/embed\/)([\w-]{11})/,
+      /(?:youtube\.com\/v\/)([\w-]{11})/
+    ];
+    for (let pattern of patterns) {
+      const match = url.match(pattern);
+      if (match && match[1]) return match[1];
+    }
+    return null;
+  }
+
+  // Simulate API call (promise with mock data)
+  // Requires apiKey validation. Returns { success, data, error }
+  async function callMockAPI(mode, inputValue, apiKey) {
+    return new Promise((resolve) => {
+      // Simulate network delay 0.8 - 1.2 sec
+      setTimeout(() => {
+        // --- API KEY validation (strict mock) ---
+        const VALID_MOCK_KEY = "NEXTLEVEL_MOCK_YT2025";
+        if (!apiKey || apiKey.trim() !== VALID_MOCK_KEY) {
+          resolve({ success: false, error: "Invalid or missing Mock API Key. Please use the correct key: NEXTLEVEL_MOCK_YT2025" });
+          return;
+        }
+
+        // Input validation
+        if (!inputValue || inputValue.trim() === "") {
+          resolve({ success: false, error: `Please provide a valid ${mode === 'url' ? 'YouTube URL' : 'search query'}.` });
+          return;
+        }
+
+        const trimmed = inputValue.trim();
+
+        if (mode === 'url') {
+          // For URL mode: extract video ID, generate single mock video
+          let videoId = extractYoutubeId(trimmed);
+          if (!videoId) {
+            // fallback: create dummy id based on string
+            videoId = "mock_" + Math.random().toString(36).substring(2, 8);
+            // But we can still return mock data with warning context
+          }
+          const fakeTitle = `Mock YouTube Video (ID: ${videoId}) • NEXT_LEVEL_MEDIA Demo`;
+          const mockVideo = generateMockVideoItem(videoId, fakeTitle);
+          resolve({ success: true, data: { type: 'single', video: mockVideo, sourceUrl: trimmed } });
+        } 
+        else { // SEARCH MODE
+          const query = trimmed;
+          // generate 2 to 4 mock results based on query
+          const resultsCount = Math.min(4, Math.max(2, query.length % 3 + 2));
+          const searchResults = [];
+          for (let i = 1; i <= resultsCount; i++) {
+            const vidId = `search_${Date.now()}_${i}_${Math.floor(Math.random()*1000)}`;
+            let dynamicTitle = '';
+            if (i === 1) dynamicTitle = `🎬 "${query}" - Official Music Video (Mock)`;
+            else if (i === 2) dynamicTitle = `🔥 "${query}" | Remix & Visualizer (Mock)`;
+            else if (i === 3) dynamicTitle = `📺 "${query}" - Behind the scenes (Mock Demo)`;
+            else dynamicTitle = `✨ Trending: "${query}" | NEXT_LEVEL_MEDIA Exclusive`;
+            const mockVid = generateMockVideoItem(vidId, dynamicTitle);
+            searchResults.push(mockVid);
+          }
+          resolve({ success: true, data: { type: 'search', videos: searchResults, searchTerm: query } });
+        }
+      }, 800); // mock latency
+    });
+  }
+
+  // ----- Mock Download Handler: simulate actual file download (text file mock) -----
+  function triggerMockDownload(videoTitle, formatLabel, videoId) {
+    const content = `📀 NEXT_LEVEL_MEDIA - MOCK DOWNLOAD 📀\n\n` +
+                    `Video Title: ${videoTitle}\n` +
+                    `Format: ${formatLabel}\n` +
+                    `Mock Video ID: ${videoId}\n` +
+                    `---\nThis is a simulated download file. In a real API, this would be an actual YouTube video.\n` +
+                    `Demo purpose only. No copyright infringement intended.\n` +
+                    `Thank you for using NEXT_LEVEL_MEDIA (mock environment).`;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const link = document.createElement('a');
+    const sanitizedTitle = videoTitle.replace(/[^a-z0-9]/gi, '_').slice(0, 40);
+    link.download = `NEXTLEVELMEDIA_${sanitizedTitle}_${formatLabel.replace(/\s/g, '_')}.mock.txt`;
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    URL.revokeObjectURL(link.href);
+    // optional alert or toast
+    const toastMsg = document.createElement('div');
+    toastMsg.innerText = `⬇️ Mock download started: "${videoTitle}" (${formatLabel}) - demo file saved.`;
+    toastMsg.style.position = 'fixed';
+    toastMsg.style.bottom = '20px';
+    toastMsg.style.left = '20px';
+    toastMsg.style.backgroundColor = '#ff0000';
+    toastMsg.style.color = 'white';
+    toastMsg.style.padding = '10px 18px';
+    toastMsg.style.borderRadius = '40px';
+    toastMsg.style.fontSize = '0.8rem';
+    toastMsg.style.zIndex = '999';
+    toastMsg.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+    document.body.appendChild(toastMsg);
+    setTimeout(() => toastMsg.remove(), 2500);
+  }
+
+  // ---------- Render results from mock API data ----------
+  function renderResults(apiResponse) {
+    if (!apiResponse.success) {
+      dynamicResults.innerHTML = `<div class="error-msg"><i class="fas fa-exclamation-triangle"></i> ${apiResponse.error}</div>`;
+      return;
+    }
+
+    const data = apiResponse.data;
+    if (data.type === 'single') {
+      const video = data.video;
+      // single video card
+      const cardHtml = buildVideoCardHtml(video);
+      dynamicResults.innerHTML = `
+        <div class="section-title"><i class="fas fa-video"></i> Video ready (Mock API)</div>
+        <div class="video-grid">${cardHtml}</div>
+        <div class="info-mock" style="margin-top: 16px;"><i class="fas fa-info-circle"></i> This is a mock response. Download buttons generate a simulated .txt file.</div>
+      `;
+      // attach download event listeners after rendering
+      attachDownloadEvents();
+    } 
+    else if (data.type === 'search') {
+      const videos = data.videos;
+      if (!videos.length) {
+        dynamicResults.innerHTML = `<div class="error-msg">No mock results for "${data.searchTerm}". Try another query.</div>`;
+        return;
+      }
+      let cardsHtml = '';
+      videos.forEach(vid => {
+        cardsHtml += buildVideoCardHtml(vid);
+      });
+      dynamicResults.innerHTML = `
+        <div class="section-title"><i class="fas fa-search"></i> Search results for “${escapeHtml(data.searchTerm)}”</div>
+        <div class="video-grid">${cardsHtml}</div>
+        <div class="info-mock"><i class="fas fa-download"></i> Mock API simulation - each download button creates a demo text file.</div>
+      `;
+      attachDownloadEvents();
+    }
+  }
+
+  // Build single video card HTML (with placeholders for download buttons)
+  function buildVideoCardHtml(video) {
+    // generate unique container id for each video to bind events later
+    const videoKey = `vid_${video.id.replace(/[^a-zA-Z0-9]/g, '_')}`;
+    let formatsHtml = '';
+    video.formats.forEach((fmt, idx) => {
+      formatsHtml += `<button class="download-btn" data-video-id="${video.id}" data-video-title="${escapeHtml(video.title)}" data-format-label="${fmt.label}" data-format-idx="${idx}"><i class="fas fa-download"></i> ${fmt.label}</button>`;
+    });
+    return `
+      <div class="video-card" data-video-key="${videoKey}">
+        <div class="thumbnail-mock">
+          <i class="fab fa-youtube fa-3x" style="color:#ff0000;"></i>
+        </div>
+        <div class="video-info">
+          <div class="video-title">
+            ${escapeHtml(video.title)} 
+            <span class="video-id-badge"><i class="fas fa-hashtag"></i> ${video.id}</span>
+          </div>
+          <div class="download-actions" id="actions-${videoKey}">
+            ${formatsHtml}
+          </div>
+          <div style="font-size: 0.7rem; margin-top: 8px; color:#888;"><i class="fas fa-shield-alt"></i> Mock API response | key validated</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // attach event listeners to all download buttons inside results container
+  function attachDownloadEvents() {
+    const allDownloadBtns = document.querySelectorAll('.download-btn');
+    allDownloadBtns.forEach(btn => {
+      // remove previous listener to avoid duplicates (simple clone? but we replace)
+      btn.removeEventListener('click', handleDownloadClick);
+      btn.addEventListener('click', handleDownloadClick);
+    });
+  }
+
+  function handleDownloadClick(e) {
+    const btn = e.currentTarget;
+    const videoTitle = btn.getAttribute('data-video-title');
+    const formatLabel = btn.getAttribute('data-format-label');
+    const videoId = btn.getAttribute('data-video-id');
+    if (videoTitle && formatLabel) {
+      triggerMockDownload(videoTitle, formatLabel, videoId);
+    } else {
+      console.warn("missing attributes");
+    }
+  }
+
+  // simple escape helper
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+      return c;
+    });
+  }
+
+  // ----- MAIN SUBMIT handler -----
+  async function onSubmit() {
+    // Get values
+    const inputVal = mainInput.value.trim();
+    const apiKey = apiKeyInput.value.trim();
+    if (!inputVal) {
+      dynamicResults.innerHTML = `<div class="error-msg"><i class="fas fa-exclamation-circle"></i> Please enter a YouTube URL or search query.</div>`;
+      return;
+    }
+
+    // Show loading
+    loadingIndicator.style.display = 'flex';
+    submitBtn.disabled = true;
+    dynamicResults.innerHTML = `<div class="info-mock"><i class="fas fa-spinner fa-pulse"></i> Connecting to NEXT_LEVEL_MEDIA Mock API...</div>`;
+
+    try {
+      const response = await callMockAPI(currentMode, inputVal, apiKey);
+      renderResults(response);
+    } catch (err) {
+      dynamicResults.innerHTML = `<div class="error-msg"><i class="fas fa-bug"></i> Mock API error: ${err.message}</div>`;
+    } finally {
+      loadingIndicator.style.display = 'none';
+      submitBtn.disabled = false;
+    }
+  }
+
+  // event binding
+  submitBtn.addEventListener('click', onSubmit);
+  mainInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') onSubmit();
+  });
+
+  // init placeholder
+  updatePlaceholder();
+  // prefill with a demo message: not mandatory but show
+  dynamicResults.innerHTML = `<div class="info-mock"><i class="fab fa-youtube"></i> Ready! Use the mock API key shown above. Try pasting a YouTube link or search "music video".</div>`;
+</script>
+</body>
+</html>
